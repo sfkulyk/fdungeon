@@ -1983,6 +1983,13 @@ bool damage(CHAR_DATA *ch, CHAR_DATA *victim,int dam,int dam_type,int dt,bool sh
 
         shield = get_eq_char(victim, WEAR_LHAND);
         if (shield && CAN_WEAR(shield, ITEM_WEAR_SHIELD)) dam = (dam * 4)/5;
+
+        shield = get_eq_shield(victim);
+        if (shield && dam > 0)
+        {
+          act("Ты прикрываешься $i5 от дыхания {y$c2{x.", ch, shield, victim, TO_VICT);
+          act("{y$C1{x прикрывается $i5 от твоего дыхания.", ch, shield, victim, TO_CHAR);
+        }
       }
     }
   }
@@ -3624,10 +3631,11 @@ void do_throw( CHAR_DATA *ch, const char *argument )
 
 void do_dirt( CHAR_DATA *ch, const char *argument )
 {
-  OBJ_DATA *rhand, *lhand;
+  OBJ_DATA *rhand, *lhand, *shield;
   char arg[MAX_STRING_LENGTH];
   CHAR_DATA *victim;
-  int chance;
+  int chance, roll;
+  int ch_shield = 0, victim_shield = 0;
 
   one_argument(argument,arg);
 
@@ -3700,16 +3708,18 @@ void do_dirt( CHAR_DATA *ch, const char *argument )
   rhand=get_eq_char(ch,WEAR_RHAND);
   lhand=get_eq_char(ch,WEAR_LHAND);
   if ((rhand && CAN_WEAR(rhand,ITEM_WEAR_SHIELD)) || (lhand && CAN_WEAR(lhand, ITEM_WEAR_SHIELD)))
-    chance -= 5;
+    ch_shield += 5;
   if ((rhand && CAN_WEAR(rhand,ITEM_WEAR_SHIELD)) && (lhand && CAN_WEAR(lhand, ITEM_WEAR_SHIELD)))
-    chance -= 30;
+    ch_shield += 30;
+  chance -= ch_shield;
 
   rhand=get_eq_char(victim,WEAR_RHAND);
   lhand=get_eq_char(victim,WEAR_LHAND);
   if ((rhand && CAN_WEAR(rhand,ITEM_WEAR_SHIELD)) || (lhand && CAN_WEAR(lhand, ITEM_WEAR_SHIELD)))
-    chance -= 20;
+    victim_shield += 20;
   if ((rhand && CAN_WEAR(rhand,ITEM_WEAR_SHIELD)) && (lhand && CAN_WEAR(lhand, ITEM_WEAR_SHIELD)))
-    chance -= 5;
+    victim_shield += 5;
+  chance -= victim_shield;
 
   /* sloppy hack to prevent false zeroes */
   if (chance % 5 == 0) chance += 1;
@@ -3737,7 +3747,8 @@ void do_dirt( CHAR_DATA *ch, const char *argument )
 
   /* now the attack */
   check_criminal(ch,victim,60);
-  if (number_percent() < chance)
+  roll = number_percent();
+  if (roll < chance)
   {
     AFFECT_DATA af;
     act("Грязь залепила глаза {y$c2{x!",victim,NULL,NULL,TO_ROOM);
@@ -3758,6 +3769,17 @@ void do_dirt( CHAR_DATA *ch, const char *argument )
   }
   else
   {
+    // the shield decided the miss: without it the roll would have hit
+    if (victim_shield && roll < chance + victim_shield
+      && (shield = get_eq_shield(victim)) != NULL)
+    {
+      act("{y$C1{x прикрывается $i5, и грязь не попадает в глаза.", ch, shield, victim, TO_CHAR);
+      act("Ты прикрываешься $i5 от грязи, брошенной {y$c5{x.", ch, shield, victim, TO_VICT);
+      act("{y$C1{x прикрывается $i5 от грязи, брошенной {y$c5{x.", ch, shield, victim, TO_NOTVICT);
+    }
+    else if (ch_shield && roll < chance + victim_shield + ch_shield
+      && (shield = get_eq_shield(ch)) != NULL)
+      act("$i1 мешает тебе как следует зачерпнуть грязь.", ch, shield, NULL, TO_CHAR);
     damage(ch,victim,0,gsn_dirt,DAM_NONE,TRUE,FALSE, NULL);
     check_improve(ch,gsn_dirt,FALSE,2);
     WAIT_STATE(ch,skill_table[gsn_dirt].beats);

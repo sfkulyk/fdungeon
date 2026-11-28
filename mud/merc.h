@@ -619,6 +619,7 @@ void    raffect_to_room args( (RAFFECT *ra,RID *room) );
 void    raffect_from_room args((RAFFECT *ra));
 int     apply_ac        args( ( OD *obj, int iWear, int type ) );
 OD *    get_eq_char     args( ( CD *ch, int iWear ) );
+OD *    get_eq_shield   args( ( CD *ch ) );
 void    equip_char      args( ( CD *ch, OD *obj, int iWear ) );
 void    unequip_char    args( ( CD *ch, OD *obj ) );
 int     count_obj_list  args( ( OID *obj, OD *list ) );
