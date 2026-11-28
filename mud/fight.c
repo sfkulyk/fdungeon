@@ -601,14 +601,10 @@ void new_one_hit(CHAR_DATA *ch,CHAR_DATA *victim,int dt,OBJ_DATA *obj,bool rgh)
     if (obj && (obj->item_type == ITEM_WEAPON && IS_WEAPON_STAT(obj, WEAPON_MISSILE))) wield=obj;
     if (wield!=NULL)
     {
-      OBJ_DATA *shield;
-
       dam = dice((int)wield->value[1],(int)wield->value[2]) * skill/100;
 
-      shield=get_eq_char(ch,WEAR_RHAND);
-      if (!shield || !CAN_WEAR(shield,WEAR_SHIELD))
-        shield=get_eq_char(ch,WEAR_LHAND);
-      if (!shield || !CAN_WEAR(shield,WEAR_SHIELD)) dam = dam * 11/10;
+      // no shield in either hand: +10%
+      if (get_eq_shield(ch) == NULL) dam = dam * 11/10;
 
       if (IS_WEAPON_STAT(wield,WEAPON_TWO_HANDS))
       {
@@ -882,14 +878,10 @@ void one_hit(CHAR_DATA *ch,CHAR_DATA *victim,int dt,OBJ_DATA *obj,bool rgh)
     if (obj && (obj->item_type == ITEM_WEAPON && IS_WEAPON_STAT(obj, WEAPON_MISSILE))) wield=obj;
     if (wield!=NULL)
     {
-      OBJ_DATA *shield;
-
       dam = dice((int)wield->value[1],(int)wield->value[2]) * skill/100;
 
-      shield=get_eq_char(ch,WEAR_RHAND);
-      if (!shield || !CAN_WEAR(shield,WEAR_SHIELD))
-        shield=get_eq_char(ch,WEAR_LHAND);
-      if (!shield || !CAN_WEAR(shield,WEAR_SHIELD)) dam = dam * 11/10;
+      // no shield in either hand: +10%
+      if (get_eq_shield(ch) == NULL) dam = dam * 11/10;
 
       if (IS_WEAPON_STAT(wield,WEAPON_TWO_HANDS))
       {
