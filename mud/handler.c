@@ -1181,6 +1181,9 @@ int apply_ac( OBJ_DATA *obj, int iWear, int type )
     case WEAR_WRIST_L:  return (int) obj->value[type];
     case WEAR_WRIST_R:  return (int) obj->value[type];
     case WEAR_HOLD:     return (int) obj->value[type];
+    // wear_obj() puts a shield into a hand, never into WEAR_SHIELD
+    case WEAR_RHAND:
+    case WEAR_LHAND:    return CAN_WEAR(obj, ITEM_WEAR_SHIELD) ? (int) obj->value[type] : 0;
   }
   return 0;
 }
@@ -1196,6 +1199,18 @@ OBJ_DATA *get_eq_char( CHAR_DATA *ch, int iWear )
   {
     if ( obj->wear_loc == iWear ) return obj;
   }
+  return NULL;
+}
+
+// The shield in either hand, or NULL.
+OBJ_DATA *get_eq_shield( CHAR_DATA *ch )
+{
+  OBJ_DATA *obj;
+
+  obj = get_eq_char( ch, WEAR_RHAND );
+  if ( obj != NULL && CAN_WEAR( obj, ITEM_WEAR_SHIELD ) ) return obj;
+  obj = get_eq_char( ch, WEAR_LHAND );
+  if ( obj != NULL && CAN_WEAR( obj, ITEM_WEAR_SHIELD ) ) return obj;
   return NULL;
 }
 
